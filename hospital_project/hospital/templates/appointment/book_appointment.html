@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+
+<style>
+.page-wrapper {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f4f6f9;
+}
+
+.form-box {
+    width: 420px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    margin-top: 12px;
+    display: block;
+    font-weight: 500;
+}
+
+select, input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.slot-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.slot-btn {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #28a745;
+    color: white;
+    cursor: pointer;
+}
+
+.slot-booked {
+    background: red;
+    cursor: not-allowed;
+}
+</style>
+
+<div class="page-wrapper">
+<div class="form-box">
+
+<h2>Book Appointment</h2>
+
+{% for message in messages %}
+<p style="color:red;">{{ message }}</p>
+{% endfor %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <!-- Doctor -->
+    <label>Doctor</label>
+    <select name="doctor" required onchange="this.form.submit()">
+        <option value="">Select</option>
+        {% for d in doctors %}
+        <option value="{{ d.id }}"
+            {% if selected_doctor and selected_doctor.id == d.id %}selected{% endif %}>
+            {{ d.user.first_name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <!-- Date -->
+    <label>Date</label>
+    <input type="date"
+           id="dateField"
+           name="date"
+           value="{{ selected_date|date:'Y-m-d' }}"
+           min="{{ today }}"
+           onchange="this.form.submit()"
+           required>
+
+    <!-- Slots -->
+    {% if slots %}
+    <label>Available Slots</label>
+
+    <div class="slot-box">
+        {% for s in slots %}
+            {% if s in booked_slots or s in disabled_slots %}
+                <button type="button" class="slot-btn slot-booked" disabled>
+                    {{ s }}
+                </button>
+            {% else %}
+                <button type="submit" name="slot" value="{{ s }}" class="slot-btn">
+                    {{ s }}
+                </button>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</form>
+
+</div>
+</div>
+
+<!-- JS fallback -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let today = new Date().toISOString().split('T')[0];
+    document.getElementById("dateField").setAttribute("min", today);
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Your Prescriptions</h2>
+
+<table class="table">
+
+<tr>
+<th>Date</th>
+<th>Doctor</th>
+</tr>
+
+{% for p in prescriptions %}
+
+<tr>
+<td>{{ p.date }}</td>
+<td>{{ p.doctor }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

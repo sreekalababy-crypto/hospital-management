@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+
+.about-banner{
+background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+url("{% static 'images/hospital.jpg' %}");
+background-size: cover;
+background-position: center;
+height: 350px;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+
+.about-banner h1{
+font-size:48px;
+font-weight:bold;
+}
+
+.about-section{
+padding:60px 20px;
+background:#f8f9fa;
+}
+
+.about-card{
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+transition:0.3s;
+}
+
+.about-card:hover{
+transform:translateY(-5px);
+}
+
+.icon{
+font-size:40px;
+color:#007bff;
+margin-bottom:10px;
+}
+
+</style>
+
+
+<!-- Banner -->
+<section class="about-banner">
+<div>
+<h1>About Us</h1>
+<p>Advanced Medical Care With Compassion</p>
+</div>
+</section>
+
+
+<!-- About Section -->
+<section class="about-section">
+
+<div class="container">
+
+<!-- Image Row -->
+<div class="row mb-5">
+    <div class="col-md-6 mx-auto">
+        <img src="{% static 'images/bg.jpg' %}" class="img-fluid rounded">
+    </div>
+</div>
+
+<!-- ✅ Who We Are (ADDED HERE) -->
+<div style="text-align: center; margin-bottom: 50px;">
+
+    <h2 style="font-weight: bold; margin-bottom: 15px;">
+        Who We Are
+    </h2>
+
+    <p style="max-width: 700px; margin: auto; line-height: 1.7; color: #555;">
+        Our hospital provides advanced medical care with expert doctors,
+        modern equipment and patient-centered treatment.
+        We focus on high quality healthcare services, quick diagnosis,
+        and compassionate patient care.
+    </p>
+
+</div>
+
+
+<!-- Cards Section -->
+<div class="row text-center">
+
+<div class="col-md-4">
+<div class="about-card">
+<div class="icon">👨‍⚕️</div>
+<h4>Expert Doctors</h4>
+<p>Highly experienced specialists providing world-class treatment.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="about-card">
+<div class="icon">🏥</div>
+<h4>Modern Equipment</h4>
+<p>Latest medical technologies for accurate diagnosis and treatment.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="about-card">
+<div class="icon">❤️</div>
+<h4>Patient Care</h4>
+<p>Dedicated care with focus on comfort and quick recovery.</p>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+{% endblock %}

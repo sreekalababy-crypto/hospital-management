@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.dashboard-container {
+    width: 95%;
+    margin: 60px auto;  /* 👈 moved slightly down */
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header h2 {
+    font-weight: bold;
+}
+
+/* STATS */
+.stats {
+    display: flex;
+    gap: 15px;
+}
+
+.stat-card {
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: bold;
+    min-width: 120px;
+    text-align: center;
+}
+
+.total { background: #3498db; }
+.pending { background: #f39c12; }
+.approved { background: #27ae60; }
+.consulted { background: #8e44ad; }
+
+/* FILTER */
+.filter-bar {
+    margin-bottom: 15px;
+}
+
+.filter-bar a {
+    padding: 6px 12px;
+    margin-right: 5px;
+    border-radius: 6px;
+    background: #ecf0f1;
+    text-decoration: none;
+    color: #333;
+}
+
+.filter-bar a:hover {
+    background: #dcdde1;
+}
+
+/* TABLE */
+.table-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* STATUS */
+.status {
+    padding: 5px 10px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+}
+
+.status-pending { background: orange; }
+.status-approved { background: green; }
+.status-consulted { background: purple; }
+
+/* BUTTONS */
+.btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: none;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.btn-approve { background: #27ae60; }
+.btn-consult { background: #8e44ad; }
+.btn-history { background: #3498db; }
+.btn-prescription { background: #2c3e50; }
+.btn-cancel { background: #e74c3c; }
+
+/* ROW HOVER */
+tr:hover {
+    background: #f5f6fa;
+}
+th {
+    background: #2c3e50;
+    color: white;
+    padding: 10px;
+    text-align: center;   /* 👈 ADD THIS */
+}
+
+.btn-report { background: #16a085; }  /* teal color */
+.btn btn-view {background: #16a085;}
+</style>
+
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>Doctor Dashboard</h2>
+
+        <div class="stats">
+            <div class="stat-card total">Total<br>{{ total }}</div>
+            <div class="stat-card pending">Pending<br>{{ pending }}</div>
+            <div class="stat-card approved">Approved<br>{{ approved }}</div>
+            <div class="stat-card consulted">Consulted<br>{{ consulted }}</div>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+        <a href="?">All</a>
+        <a href="?status=Pending">Pending</a>
+        <a href="?status=Approved">Approved</a>
+        <a href="?status=Consulted">Consulted</a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Patient</th>
+                    <th>Age</th>
+                    <th>Phone</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                 {% for a in appointments %}
+                 <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ a.patient.user.username }}</td>
+                    <td>{{ a.patient.age }}</td>
+                    <td>{{ a.patient.phone }}</td>
+                    <td>{{ a.date }}</td>
+                    <td>{{ a.time }}</td>
+
+                    <!-- STATUS -->
+                    <td>
+                        {% if a.status == "Pending" %}
+                            <span class="status status-pending">Pending</span>
+                        {% elif a.status == "Approved" %}
+                            <span class="status status-approved">Approved</span>
+                        {% elif a.status == "Consulted" %}
+                            <span class="status status-consulted">Consulted</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- ACTIONS -->
+                    <td>
+
+                        <!-- Pending -->
+                        {% if a.status == "Pending" %}
+                            <button onclick="updateStatus({{ a.id }}, 'Approved')" class="btn btn-approve">Approve</button>
+                            <button onclick="rejectAppointment({{ a.id }})" class="btn btn-cancel">Reject</button>
+                        {% elif a.status != "Approved" and a.status != "Consulted" %}
+                           
+                            <button onclick="deleteAppointment({{ a.id }})" class="btn btn-cancel">Delete</button>
+                        {% endif %} 
+
+                        <!-- Approved -->
+                        {% if a.status == "Approved" %}
+                            <button onclick="updateStatus({{ a.id }}, 'Consulted')" class="btn btn-consult">Consult</button>
+                        {% endif %}
+
+                        <!-- Consulted -->
+                        {% if a.status == "Consulted" %}
+
+                            <a href="{% url 'add_prescription' a.id %}" class="btn btn-prescription">
+                                Add Prescription
+                            </a>
+
+                            {% if a.prescription %}
+                                <a href="{% url 'view_prescription' a.id %}" class="btn btn-history">View</a>
+                            {% endif %}
+
+                            <!-- ✅ REPORT LOGIC -->
+                            {% if a.reports.count > 0 %}
+                                {% for r in a.reports.all %}
+                                    <a href="{{ r.report_file.url }}" target="_blank" class="btn btn-history">
+                                        View Report
+                                    </a>
+                                {% endfor %}
+                            {% else %}
+                                <a href="{% url 'upload_report' a.id %}" class="btn btn-report">
+                                    Upload Report
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                        <!-- History -->
+                        
+                        <a href="{% url 'patient_history' a.patient.id %}" class="btn btn-history">History</a>
+
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="8">No Appointments Found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- AJAX SCRIPT -->
+<script>
+function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+function updateStatus(id, status) {
+    fetch("{% url 'update_status_ajax' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCSRFToken(),
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "id=" + id + "&status=" + status
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert("Error updating status");
+        }
+    });
+}
+
+function rejectAppointment(id) {
+    if (confirm("Are you sure to cancel this appointment?")) {
+        window.location.href = "/doctor/reject/" + id + "/";
+    }
+}
+
+function deleteAppointment(id) {
+    if (confirm("Are you sure to delete this appointment?")) {
+        window.location.href = "/doctor/delete/" + id + "/";
+    }
+}
+
+
+</script>
+
+<!-- Hidden CSRF -->
+<form style="display:none;">
+    {% csrf_token %}
+</form>
+
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+.form-box {
+    width: 500px;
+    margin: 40px auto;
+    padding: 25px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.form-box h2 {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 10px;
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+}
+</style>
+
+<div class="form-box">
+    <h2>🩸 Donate Blood</h2>
+
+    <form method="POST">
+    {% csrf_token %}
+
+    <div class="form-group">
+        {{ form.name.label }}
+        {{ form.name }}
+    </div>
+
+    <div class="form-group">
+        {{ form.age.label }}
+        {{ form.age }}
+    </div>
+
+    <div class="form-group">
+        {{ form.blood_group.label }}
+        {{ form.blood_group }}
+    </div>
+
+    <div class="form-group">
+        {{ form.phone.label }}
+        {{ form.phone }}
+    </div>
+
+    <div class="form-group">
+        {{ form.address.label }}
+        {{ form.address }}
+    </div>
+
+    <!-- ✅ FIXED DATE FIELD -->
+    <div class="form-group">
+        {{ form.last_donated.label }}
+        <input type="date" name="last_donated" required>
+    </div>
+
+    <button type="submit" class="btn-submit">Submit</button>
+    </form>
+</div>
+{% if form.errors %}
+    <div style="color:red;">
+        {{ form.errors }}
+    </div>
+{% endif %}
+
+{% endblock %}
+

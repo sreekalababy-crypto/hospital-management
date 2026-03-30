@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container" style="margin-top:80px; max-width:600px;">
+    <div class="card shadow p-4">
+
+        <h4>Consult Patient</h4>
+
+        <p><strong>Patient:</strong> {{ appt.patient.user.username }}</p>
+        <p><strong>Date:</strong> {{ appt.date }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label>Prescription</label>
+                <textarea name="prescription" class="form-control" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Save & Mark Consulted
+            </button>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
+

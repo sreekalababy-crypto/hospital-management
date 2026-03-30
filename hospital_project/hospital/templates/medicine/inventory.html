@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Medicine Inventory</h2>
+
+<a href="{% url 'add_medicine' %}" class="btn btn-success">
+Add Medicine
+</a>
+
+<table class="table">
+
+<tr>
+<th>Name</th>
+<th>Quantity</th>
+<th>Expiry</th>
+<th>Action</th>
+</tr>
+
+{% for medicine in medicines %}
+
+<tr>
+<td>{{ medicine.name }}</td>
+<td>{{ medicine.quantity }}</td>
+<td>{{ medicine.expiry }}</td>
+
+<td>
+<a href="{% url 'update_medicine' medicine.id %}" class="btn btn-warning">
+Edit
+</a>
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

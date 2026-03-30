@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.container {
+    width: 90%;
+    margin: 80px auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+.btn-view {
+    background: #3498db;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+</style>
+
+<div class="container">
+    <h2>My Medical Reports</h2>
+
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Doctor</th>
+            <th>Description</th>
+            <th>Date</th>
+            <th>Report</th>
+        </tr>
+
+        {% for r in reports %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.doctor.user.username }}</td>
+            <td>{{ r.description }}</td>
+            <td>{{ r.created_at }}</td>
+            <td>
+                <a href="{{ r.report_file.url }}" target="_blank" class="btn-view">
+                    View
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No reports found</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

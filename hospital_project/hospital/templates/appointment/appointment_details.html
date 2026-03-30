@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Appointment Details</h2>
+
+<p><b>Patient:</b> {{ appointment.patient }}</p>
+<p><b>Doctor:</b> {{ appointment.doctor }}</p>
+<p><b>Date:</b> {{ appointment.date }}</p>
+<p><b>Time:</b> {{ appointment.time }}</p>
+<p><b>Status:</b> {{ appointment.status }}</p>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Update Medicine</h2>
+
+<form method="POST">
+{% csrf_token %}
+
+<input class="form-control mb-2" name="name" value="{{ medicine.name }}">
+<input class="form-control mb-2" name="quantity" value="{{ medicine.quantity }}">
+
+<button class="btn btn-primary">Update</button>
+
+</form>
+
+{% endblock %}

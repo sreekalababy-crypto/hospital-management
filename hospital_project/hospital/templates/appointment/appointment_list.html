@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        margin-top: 20px;
+    }
+
+    .card-title {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background-color: #007bff;
+        color: white;
+    }
+
+    th, td {
+        padding: 12px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover {
+        background-color: #f5f5f5;
+    }
+
+    .badge {
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        color: white;
+    }
+
+    .pending { background-color: orange; }
+    .approved { background-color: green; }
+    .rejected { background-color: red; }
+
+    .btn {
+        padding: 6px 10px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 13px;
+        margin: 2px;
+        display: inline-block;
+    }
+
+    .btn-view {
+        background-color: #17a2b8;
+        color: white;
+    }
+
+    .btn-cancel {
+        background-color: #ffc107;
+        color: black;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-book {
+        background-color: #28a745;
+        color: white;
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .empty-row {
+        text-align: center;
+        padding: 20px;
+        color: gray;
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="card">
+
+    <div class="top-bar">
+        <div class="card-title">
+            {% if role == 'admin' %}
+                All Appointments
+            {% elif role == 'doctor' %}
+                Doctor Appointments
+            {% else %}
+                My Appointments
+            {% endif %}
+        </div>
+
+        
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+
+                    {% if role == 'admin' %}
+                        <th>Patient</th>
+                    {% endif %}
+
+                    {% if role != 'doctor' %}
+                        <th>Doctor</th>
+                    {% endif %}
+
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    {% if role == 'admin' %}
+                        <td>{{ appt.patient }}</td>
+                    {% endif %}
+
+                    {% if role != 'doctor' %}
+                        <td>{{ appt.doctor }}</td>
+                    {% endif %}
+
+                    <td>{{ appt.date }}</td>
+                    <td>{{ appt.time }}</td>
+
+                    <td>
+                        {% if appt.doctor and appt.doctor.department %}
+                            {{ appt.doctor.department }}
+                        {% else %}
+                            Not Assigned
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if appt.status == 'Pending' %}
+                            <span class="badge pending">Pending</span>
+                        {% elif appt.status == 'Approved' %}
+                            <span class="badge approved">Approved</span>
+                        {% else %}
+                            <span class="badge rejected">Rejected</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'appointment_detail' appt.id %}" class="btn btn-view">View</a>
+
+                        {% if role == 'patient' %}
+                            <a href="{% url 'appointment_cancel' appt.id %}" class="btn btn-cancel">Cancel</a>
+                        {% endif %}
+
+                        {% if role == 'admin' %}
+                            <a href="{% url 'appointment_delete' appt.id %}" class="btn btn-delete">Delete</a>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-row">
+                        No appointments found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

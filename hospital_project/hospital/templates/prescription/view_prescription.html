@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="card shadow p-4">
+        <h3 class="mb-3">Prescription Details</h3>
+
+        <p><strong>Patient:</strong> {{ prescription.appointment.patient.user.username }}</p>
+        <p><strong>Doctor:</strong> {{ prescription.appointment.doctor.user.username }}</p>
+        <p><strong>Date:</strong> {{ prescription.appointment.date }}</p>
+
+        <hr>
+
+        <h5>Symptoms</h5>
+        <p>{{ prescription.symptoms }}</p>
+
+        <h5>Diagnosis</h5>
+        <p>{{ prescription.diagnosis }}</p>
+
+        <h5>Medicine</h5>
+        <p>{{ prescription.medicine }}</p>
+
+        <a href="javascript:history.back()" class="btn btn-secondary mt-3">Back</a>
+    </div>
+</div>
+
+{% endblock %}

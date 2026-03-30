@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+    <h2>Uploaded Reports</h2>
+
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Patient</th>
+            <th>Description</th>
+            <th>Date</th>
+            <th>Report</th>
+        </tr>
+
+        {% for r in reports %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.patient.user.username }}</td>
+            <td>{{ r.description }}</td>
+            <td>{{ r.created_at }}</td>
+            <td>
+                <a href="{{ r.report_file.url }}" target="_blank" class="btn-view">
+                    View
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

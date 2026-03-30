@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Create Prescription</h2>
+
+<form method="POST">
+{% csrf_token %}
+
+<textarea class="form-control mb-2" name="medicine"></textarea>
+<textarea class="form-control mb-2" name="notes"></textarea>
+
+<button class="btn btn-success">Save</button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+body{
+    background: linear-gradient(135deg, #74ebd5, #9face6);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.auth-container{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.auth-card{
+    width:420px;
+    background:white;
+    padding:35px;
+    border-radius:18px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.2);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn{
+    from {opacity:0; transform:translateY(20px);}
+    to {opacity:1; transform:translateY(0);}
+}
+
+.auth-logo{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.auth-logo img{
+    width:75px;
+}
+
+.auth-title{
+    text-align:center;
+    font-weight:600;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.form-group{
+    position:relative;
+    margin-bottom:15px;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:12px 12px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    outline:none;
+    transition:0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    border-color:#6c63ff;
+    box-shadow:0 0 5px rgba(108,99,255,0.4);
+}
+
+.btn-primary{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#6c63ff;
+    color:white;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.btn-primary:hover{
+    background:#5848d6;
+}
+
+.error-box{
+    background:#ffe5e5;
+    color:#cc0000;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:15px;
+    font-size:14px;
+}
+
+.footer-text{
+    text-align:center;
+    margin-top:15px;
+}
+
+.footer-text a{
+    color:#6c63ff;
+    text-decoration:none;
+    font-weight:500;
+}
+</style>
+
+<div class="auth-container">
+    <div class="auth-card">
+
+```
+    <div class="auth-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Logo">
+    </div>
+
+    <h3 class="auth-title">Create Your Account</h3>
+
+    <!-- ERROR DISPLAY -->
+    {% if form.errors %}
+        <div class="error-box">
+            {{ form.errors }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <input type="text" name="first_name" placeholder="First Name" required>
+        </div>
+
+        <div class="form-group">
+            <input type="text" name="last_name" placeholder="Last Name" required>
+        </div>
+
+        <div class="form-group">
+            <input type="text" name="username" placeholder="Username" required>
+        </div>
+
+        <div class="form-group">
+            <input type="email" name="email" placeholder="Email Address" required>
+        </div>
+
+        <!-- ROLE -->
+        <div class="form-group">
+            <select name="role" required>
+                <option value="">-- Register As --</option>
+                <option value="doctor">Doctor</option>
+                <option value="patient">Patient</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <input type="password" name="password" placeholder="Password" required>
+        </div>
+
+        <div class="form-group">
+            <input type="password" name="password2" placeholder="Confirm Password" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Register</button>
+
+    </form>
+
+    <div class="footer-text">
+        <p>Already have an account?</p>
+        <a href="{% url 'login' %}">Login Here</a>
+    </div>
+
+</div>
+```
+
+</div>
+
+{% endblock %}

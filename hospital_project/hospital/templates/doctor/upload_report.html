@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+/* PAGE CENTERING */
+.report-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 80vh;
+}
+
+/* BOX */
+.report-box {
+    width: 420px;
+    background: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+/* TITLE */
+.report-box h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+/* FORM FIELDS */
+.report-box form p {
+    margin-bottom: 15px;
+}
+
+.report-box input,
+.report-box textarea,
+.report-box select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 14px;
+}
+
+/* FILE INPUT */
+.report-box input[type="file"] {
+    padding: 8px;
+    background: #f9f9f9;
+}
+
+/* BUTTON */
+.report-box button {
+    width: 100%;
+    padding: 10px;
+    background: #16a085;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.report-box button:hover {
+    background: #138d75;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    margin-top: 10px;
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: #555;
+    font-size: 13px;
+}
+.back-btn:hover {
+    color: #000;
+}
+</style>
+
+<div class="report-container">
+
+    <div class="report-box">
+        <h2>Upload Medical Report</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit">Upload Report</button>
+        </form>
+
+        <a href="{% url 'doctor_dashboard' %}" class="back-btn">← Back to Dashboard</a>
+    </div>
+
+</div>
+
+{% endblock %}

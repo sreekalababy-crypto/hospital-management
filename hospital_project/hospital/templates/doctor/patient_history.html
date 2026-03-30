@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+.container-box {
+    width: 90%;
+    margin: 40px auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+}
+
+.btn {
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-view { background: #3498db; }
+.btn-download { background: #27ae60; }
+</style>
+
+<div class="container-box">
+    <h2>Patient History</h2>
+
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Doctor</th>
+            <th>Status</th>
+            <th>Prescription</th>
+        </tr>
+
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.date }}</td>
+            <td>{{ a.doctor.user.username }}</td>
+            <td>{{ a.status }}</td>
+            <td>
+                {% if a.prescription %}
+                    <a href="{% url 'download_prescription' a.prescription.id %}" class="btn btn-download">Download</a>
+                {% else %}
+                    No Prescription
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No history available</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

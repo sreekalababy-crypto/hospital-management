@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.dashboard-container {
+    width: 95%;
+    margin: 40px auto;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* STATS */
+.stats {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: bold;
+    min-width: 120px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.total { background: #3498db; }
+.pending { background: #f39c12; }
+.approved { background: #27ae60; }
+.consulted { background: #8e44ad; }
+
+/* FILTER */
+.filter-bar {
+    margin-bottom: 15px;
+}
+
+.filter-bar a {
+    padding: 6px 12px;
+    margin-right: 5px;
+    border-radius: 6px;
+    background: #ecf0f1;
+    text-decoration: none;
+    color: #333;
+}
+
+.filter-bar a:hover {
+    background: #dcdde1;
+}
+
+/* TABLE */
+.table-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow-x: auto;
+    margin-bottom: 30px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+    padding: 10px;
+    text-align: center;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* STATUS */
+.status {
+    padding: 5px 10px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+}
+
+.status-pending { background: orange; }
+.status-approved { background: green; }
+.status-consulted { background: purple; }
+
+/* BUTTONS */
+.btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.btn-view { background: #3498db; }
+.btn-download { background: #27ae60; }
+.btn-book { background: #2980b9; }
+.btn-cancel { background: #e74c3c; }
+
+tr:hover {
+    background: #f5f6fa;
+}
+</style>
+
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>Patient Dashboard</h2>
+
+        <div>
+            <a href="{% url 'book_appointment' %}" class="btn btn-book">
+                + Book Appointment
+            </a>
+
+            <a href="{% url 'blood_bank' %}" class="btn btn-view">
+                🩸 Blood Bank
+            </a>
+
+            <!-- ✅ NEW -->
+            <a href="{% url 'blood_request' %}" class="btn btn-cancel">
+                🩸 Request Blood
+            </a>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+        <div class="stat-card total">Total<br>{{ total }}</div>
+        <div class="stat-card pending">Pending<br>{{ pending }}</div>
+        <div class="stat-card approved">Approved<br>{{ approved }}</div>
+        <div class="stat-card consulted">Consulted<br>{{ consulted }}</div>
+
+        <a href="{% url 'blood_bank' %}" class="stat-card total">
+            🩸 Blood Bank
+        </a>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+        <a href="?">All</a>
+        <a href="?status=Pending">Pending</a>
+        <a href="?status=Approved">Approved</a>
+        <a href="?status=Consulted">Consulted</a>
+    </div>
+
+    <!-- 🔥 APPOINTMENTS -->
+    <div class="table-box">
+        <h4>Appointments</h4>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Prescription</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in appointments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        Dr. {{ a.doctor.user.first_name }} {{ a.doctor.user.last_name }}
+                    </td>
+
+                    <td>{{ a.date }}</td>
+                    <td>{{ a.time }}</td>
+
+                    <td>
+                        {% if a.status == "Pending" %}
+                            <span class="status status-pending">Pending</span>
+                        {% elif a.status == "Approved" %}
+                            <span class="status status-approved">Approved</span>
+                        {% elif a.status == "Consulted" %}
+                            <span class="status status-consulted">Consulted</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- PRESCRIPTION -->
+                    <td>
+                        {% if a.status == "Pending" %}
+                            <a href="{% url 'appointment_cancel' a.id %}" 
+                               class="btn btn-cancel"
+                               onclick="return confirm('Cancel this appointment?');">
+                               Cancel
+                            </a>
+
+                        {% elif a.prescription %}
+                            <a href="{% url 'view_prescription' a.id %}" class="btn btn-view">View</a>
+                            <a href="{% url 'download_prescription' a.prescription.id %}" class="btn btn-download">PDF</a>
+
+                        {% else %}
+                            <span style="color:#999;">Not Available</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- REPORT -->
+                    <td>
+                        {% with a.reports.first as r %}
+                            {% if r %}
+                                <a href="{{ r.report_file.url }}" target="_blank" class="btn btn-view">View</a>
+                                <a href="{{ r.report_file.url }}" download class="btn btn-download">Download</a>
+                            {% else %}
+                                <span style="color:#999;">No Report</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7">No Appointments Found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+
+    <!-- 🔴 BLOOD REQUESTS -->
+    <div class="table-box">
+        <h4>My Blood Requests</h4>
+
+        {% if blood_requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Blood Group</th>
+                    <th>Units</th>
+                    <th>Hospital</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for r in blood_requests %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ r.blood_group }}</td>
+                    <td>{{ r.units_needed }}</td>
+                    <td>{{ r.hospital }}</td>
+
+                    <td>
+                        {% if r.status == "Pending" %}
+                            <span class="status status-pending">Pending</span>
+                        {% elif r.status == "Approved" %}
+                            <span class="status status-approved">Approved</span>
+                        {% else %}
+                            <span class="status status-consulted">Rejected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p style="text-align:center;color:#999;">No Blood Requests</p>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Appointment</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fb;
+            margin: 0;
+        }
+
+        .container {
+            width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        select, input {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .slots-container {
+            margin-top: 20px;
+        }
+
+        .slots {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+        }
+
+        .slot {
+            padding: 10px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #28a745;
+            color: white;
+            font-size: 14px;
+        }
+
+        .slot:hover {
+            opacity: 0.8;
+        }
+
+        .booked {
+            background: red;
+            cursor: not-allowed;
+        }
+
+        .disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .selected {
+            background: #004085;
+        }
+
+        .messages p {
+            color: red;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Book Appointment</h2>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Row -->
+        <div class="form-row">
+
+            <!-- Doctor -->
+            <div class="form-group">
+                <label>Doctor</label>
+                <select name="doctor" required>
+                    <option value="">Select</option>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.id }}"
+                        {% if doc.id|stringformat:"s" == selected_doctor_id %}selected{% endif %}>
+                            {{ doc.name|default:doc.user.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Patient -->
+            <div class="form-group">
+                <label>Patient</label>
+                <select name="patient" required>
+                    <option value="">Select</option>
+                    {% for pat in patients %}
+                        <option value="{{ pat.id }}"
+                        {% if pat.id|stringformat:"s" == selected_patient_id %}selected{% endif %}>
+                            {{ pat.name|default:pat.user.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date"
+                       name="date"
+                       min="{{ today }}"
+                       value="{{ selected_date|date:'Y-m-d' }}"
+                       required>
+            </div>
+
+        </div>
+
+        <button type="submit">Check Availability</button>
+
+        <!-- Slots -->
+        {% if slots %}
+        <div class="slots-container">
+
+            <h4>Available Slots</h4>
+
+            <div class="slots">
+                {% for slot in slots %}
+
+                    {% if slot in booked_slots %}
+                        <div class="slot booked">{{ slot }}</div>
+
+                    {% elif slot in disabled_slots %}
+                        <div class="slot disabled">{{ slot }}</div>
+
+                    {% else %}
+                        <label>
+                            <input type="radio" name="slot" value="{{ slot }}" hidden>
+                            <div class="slot" onclick="selectSlot(this)">
+                                {{ slot }}
+                            </div>
+                        </label>
+                    {% endif %}
+
+                {% endfor %}
+            </div>
+
+            <br>
+            <button type="submit">Book Appointment</button>
+
+        </div>
+        {% endif %}
+
+    </form>
+
+</div>
+
+<script>
+function selectSlot(el) {
+    document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    el.parentElement.querySelector('input').checked = true;
+}
+</script>
+
+</body>
+</html>

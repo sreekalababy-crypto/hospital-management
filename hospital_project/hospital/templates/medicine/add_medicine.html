@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Add Medicine</h2>
+
+<form method="POST">
+{% csrf_token %}
+
+<input class="form-control mb-2" name="name" placeholder="Medicine Name">
+<input class="form-control mb-2" name="quantity" placeholder="Quantity">
+<input type="date" class="form-control mb-2" name="expiry">
+
+<button class="btn btn-success">Add Medicine</button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+.container {
+    width: 95%;
+    margin: 40px auto;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* FILTER */
+.filter-bar {
+    margin-bottom: 15px;
+}
+
+.filter-bar a {
+    padding: 6px 12px;
+    margin-right: 5px;
+    border-radius: 6px;
+    background: #ecf0f1;
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+}
+
+.filter-bar a:hover {
+    background: #dcdde1;
+}
+
+/* TABLE */
+.table-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #c0392b;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+tr:hover {
+    background: #f5f6fa;
+}
+
+/* BUTTON */
+.btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: white;
+    font-size: 13px;
+}
+
+.btn-donate {
+    background: #e74c3c;
+}
+</style>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>🩸 Blood Bank</h2>
+
+        <a href="{% url 'blood_donation' %}" class="btn btn-donate">
+            + Donate Blood
+        </a>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+        <a href="?">All</a>
+        <a href="?group=A+">A+</a>
+        <a href="?group=A-">A-</a>
+        <a href="?group=B+">B+</a>
+        <a href="?group=B-">B-</a>
+        <a href="?group=O+">O+</a>
+        <a href="?group=O-">O-</a>
+        <a href="?group=AB+">AB+</a>
+        <a href="?group=AB-">AB-</a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Blood Group</th>
+                    <th>Phone</th>
+                    <th>Last Donated</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for d in donors %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.age }}</td>
+                    <td><strong>{{ d.blood_group }}</strong></td>
+                    <td>{{ d.phone }}</td>
+                    <td>
+                        {% if d.last_donated %}
+                            {{ d.last_donated }}
+                        {% else %}
+                            <span style="color:#999;">First Time</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No donors available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

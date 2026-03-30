@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.container-box {
+    width: 60%;
+    margin: 40px auto;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+}
+
+textarea, input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background: #2c3e50;
+    color: #fff;
+    cursor: pointer;
+}
+
+.patient-box {
+    background: #ecf0f1;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+</style>
+
+<div class="container-box">
+    <h2>Add Prescription</h2>
+
+    <div class="patient-box">
+        <b>Patient:</b> {{ appointment.patient.user.username }} <br>
+        <b>Date:</b> {{ appointment.date }} | {{ appointment.time }}
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Symptoms</label>
+        {{ form.symptoms }}
+
+        <label>Medicine</label>
+        {{ form.medicine }}
+
+        <label>Advice</label>
+        {{ form.advice }}
+
+        <button type="submit">Save Prescription</button>
+    </form>
+</div>
+
+{% endblock %}
